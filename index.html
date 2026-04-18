@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ingreso de calificaciones — DCB UNAB</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; color: #1a1a1a; min-height: 100vh; }
+  .page { max-width: 980px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  .top-bar { margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e0dfd8; }
+  .logo { font-size: 12px; font-weight: 600; color: #185FA5; letter-spacing: .03em; margin-bottom: 3px; }
+  .top-bar h1 { font-size: 18px; font-weight: 500; }
+  .top-bar p { font-size: 13px; color: #666; margin-top: 2px; }
+  .card { background: #fff; border: 1px solid #e0dfd8; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
+  .section-label { font-size: 11px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
+  .curso-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 8px; }
+  .curso-btn { padding: 10px 12px; border: 1px solid #d0cfc8; border-radius: 8px; background: #fff; color: #1a1a1a; font-size: 13px; font-weight: 500; cursor: pointer; text-align: left; transition: background .12s; }
+  .curso-btn:hover { background: #f5f5f3; }
+  .curso-btn.active { background: #E6F1FB; border-color: #185FA5; color: #0C447C; }
+  .curso-meta { font-size: 11px; font-weight: 400; color: #888; display: block; margin-top: 3px; }
+  .curso-btn.active .curso-meta { color: #185FA5; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 10px; border-radius: 6px; background: #E6F1FB; color: #0C447C; margin-bottom: 12px; font-weight: 500; }
+  .hint { font-size: 12px; color: #555; background: #f5f5f3; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; line-height: 1.6; border: 1px solid #e0dfd8; }
+  .hint strong { font-weight: 600; color: #1a1a1a; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 7px 10px; font-size: 11px; font-weight: 600; color: #666; border-bottom: 1px solid #e0dfd8; white-space: nowrap; background: #fafaf8; }
+  td { padding: 0; border-bottom: 1px solid #f0efe8; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafaf8; }
+  td input { width: 100%; border: none; background: transparent; color: #1a1a1a; font-size: 13px; padding: 6px 8px; outline: none; font-family: 'SF Mono', 'Consolas', 'Courier New', monospace; }
+  td input:focus { background: #dbeeff; }
+  td input.nota { min-width: 82px; text-align: center; }
+  td input.nota-final { background: #EAF3DE; color: #27500A; font-weight: 500; }
+  td input.nota-final:focus { background: #C0DD97; }
+  td input.nota-invalid { background: #FCEBEB !important; color: #A32D2D; }
+  .row-num { color: #aaa; font-size: 11px; text-align: center; width: 26px; padding: 6px 4px; }
+  .btn-del { background: none; border: none; cursor: pointer; color: #ccc; font-size: 16px; padding: 2px 8px; border-radius: 4px; width: 32px; line-height: 1; }
+  .btn-del:hover { color: #A32D2D; background: #FCEBEB; }
+  .btn-add { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 7px 14px; border: 1px solid #d0cfc8; border-radius: 8px; background: transparent; color: #555; font-size: 13px; cursor: pointer; }
+  .btn-add:hover { background: #f5f5f3; }
+  .divider { border: none; border-top: 1px solid #e0dfd8; margin: 1.25rem 0; }
+  .send-area { display: flex; flex-direction: column; gap: 10px; }
+  .send-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn-send { display: inline-flex; align-items: center; gap: 8px; padding: 10px 24px; border: none; border-radius: 8px; background: #185FA5; color: #fff; font-size: 14px; cursor: pointer; font-weight: 500; }
+  .btn-send:hover { background: #0C447C; }
+  .btn-send:disabled { background: #aaa; cursor: not-allowed; }
+  .btn-sec { padding: 9px 18px; border: 1px solid #d0cfc8; border-radius: 8px; background: transparent; color: #333; font-size: 13px; cursor: pointer; }
+  .btn-sec:hover { background: #f5f5f3; }
+  .btn-danger { padding: 9px 18px; border: 1px solid #e0dfd8; border-radius: 8px; background: transparent; color: #888; font-size: 13px; cursor: pointer; }
+  .btn-danger:hover { background: #FCEBEB; color: #A32D2D; }
+  .status-bar { font-size: 12px; color: #888; }
+  .msg { font-size: 13px; padding: 10px 14px; border-radius: 8px; display: none; }
+  .msg.ok { background: #EAF3DE; color: #27500A; border: 1px solid #C0DD97; display: block; }
+  .msg.err { background: #FCEBEB; color: #A32D2D; border: 1px solid #F09595; display: block; }
+  .msg.sending { background: #E6F1FB; color: #0C447C; border: 1px solid #B5D4F4; display: block; }
+  .preview-box { background: #fafaf8; border: 1px solid #e0dfd8; border-radius: 8px; padding: 10px 14px; font-size: 12px; font-family: monospace; color: #555; max-height: 140px; overflow-y: auto; white-space: pre; }
+  footer { text-align: center; font-size: 11px; color: #aaa; margin-top: 2rem; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top-bar">
+    <div class="logo">DCB · UNAB</div>
+    <h1>Ingreso de calificaciones</h1>
+    <p>Solemne 1 — semestre vigente</p>
+  </div>
+
+  <div class="card">
+    <div class="section-label">1. Selecciona el curso</div>
+    <div class="curso-grid" id="curso-grid"></div>
+  </div>
+
+  <div class="card" id="table-card" style="display:none">
+    <div class="section-label">2. Ingresa o pega las notas</div>
+    <div id="curso-badge"></div>
+    <div class="hint">
+      <strong>Cómo pegar desde Excel:</strong> copia una columna de RUTs o un rango (RUT + notas en columnas contiguas), haz clic en la celda de destino y presiona <strong>Ctrl+V</strong>. Los datos se distribuyen automáticamente. Navega con <strong>Tab</strong>, <strong>Enter</strong> y flechas.
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead id="table-head"></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+    <button class="btn-add" id="btn-add-row">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 2v10M2 7h10"/></svg>
+      Agregar fila
+    </button>
+
+    <hr class="divider">
+
+    <div class="section-label">3. Enviar al coordinador</div>
+    <div class="send-area">
+      <div class="status-bar" id="status-bar"></div>
+      <div id="msg" class="msg"></div>
+      <div class="send-row">
+        <button class="btn-send" id="btn-send">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 7.5h11M9 3.5l4 4-4 4"/></svg>
+          Enviar notas
+        </button>
+        <button class="btn-sec" id="btn-csv">Exportar CSV (respaldo)</button>
+        <button class="btn-danger" id="btn-clear">Limpiar tabla</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>Departamento de Ciencias Biológicas · UNAB · Campus República</footer>
+</div>
+
+<script>
+// ── CONFIGURACIÓN ─────────────────────────────────────────────────────────────
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxv185Nij1aSZXInyJ4meq-dfLfty6BOkGnNWCZ_5JX9o5s2VXx3H9BIggvqtX9M57f4Q/exec";
+// ─────────────────────────────────────────────────────────────────────────────
+
+const COURSES = {
+  BIOL034:{name:"BIOL034",desc:"Enfermería, Nutrición, Med. Vet.",evals:[{key:"nota_prueba",label:"Nota prueba"},{key:"nota_taller1",label:"Nota taller 1"},{key:"nota_nivelacion",label:"Nota nivelación"},{key:"nota_complemento",label:"Nota complemento"},{key:"NF_SOL1",label:"Nota final solemne 1",final:true}]},
+  BIOL130:{name:"BIOL130",desc:"Tec. Médica, Obstetricia",evals:[{key:"nota_prueba",label:"Nota prueba"},{key:"nota_taller1",label:"Nota taller 1"},{key:"nota_nivelacion",label:"Nota nivelación"},{key:"nota_complemento",label:"Nota complemento"},{key:"NF_SOL1",label:"Nota final solemne 1",final:true}]},
+  BIOL128:{name:"BIOL128",desc:"Química Farmacéutica",evals:[{key:"nota_prueba",label:"Nota prueba"},{key:"nota_nivelacion",label:"Nota nivelación"},{key:"nota_complemento",label:"Nota complemento"},{key:"NF_SOL1",label:"Nota final solemne 1",final:true}]},
+  DCB130:{name:"DCB130",desc:"Biología Marina",evals:[{key:"nota_prueba",label:"Nota prueba"},{key:"nota_taller1",label:"Nota taller 1"},{key:"nota_taller2",label:"Nota taller 2"},{key:"NF_SOL1",label:"Nota final solemne 1",final:true}]},
+  DCB133:{name:"DCB133",desc:"Ing. Biotecnología",evals:[{key:"nota_solemne1",label:"Nota solemne 1",final:true}]},
+  BIOL124:{name:"BIOL124",desc:"Odontología",evals:[{key:"nota_prueba",label:"Nota prueba"},{key:"nota_taller1",label:"Nota taller 1"},{key:"nota_nivelacion",label:"Nota nivelación"},{key:"nota_complemento",label:"Nota complemento"},{key:"NF_SOL1",label:"Nota final solemne 1",final:true}]},
+  BIOL038:{name:"BIOL038",desc:"Kinesiología",evals:[{key:"nota_prueba",label:"Nota prueba sol. 1"},{key:"nota_taller1",label:"Nota taller 1"},{key:"nota_taller2",label:"Nota taller 2"},{key:"nota_taller3",label:"Nota taller 3"},{key:"nota_taller4",label:"Nota taller 4"},{key:"nota_nivelacion",label:"Nota nivelación"},{key:"nota_complemento",label:"Nota complemento"},{key:"NF_SOL1",label:"Nota final solemne 1",final:true}]}
+};
+
+let activeCourse = null, rows = [], rowCounter = 0;
+const COLS = () => ['rut', ...activeCourse.evals.map(e => e.key)];
+
+function init() {
+  const grid = document.getElementById('curso-grid');
+  Object.values(COURSES).forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'curso-btn'; btn.dataset.code = c.name;
+    btn.innerHTML = `${c.name}<span class="curso-meta">${c.desc}</span>`;
+    btn.onclick = () => selectCourse(c.name);
+    grid.appendChild(btn);
+  });
+  document.getElementById('btn-add-row').onclick = addRow;
+  document.getElementById('btn-send').onclick = sendData;
+  document.getElementById('btn-csv').onclick = exportCSV;
+  document.getElementById('btn-clear').onclick = clearTable;
+}
+
+function selectCourse(code) {
+  document.querySelectorAll('.curso-btn').forEach(b => b.classList.toggle('active', b.dataset.code === code));
+  activeCourse = COURSES[code]; rows = []; rowCounter = 0;
+  hideMsg();
+  renderHeader();
+  document.getElementById('table-card').style.display = 'block';
+  document.getElementById('table-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  for (let i = 0; i < 5; i++) addRowSilent();
+  renderRows();
+}
+
+function renderHeader() {
+  const c = activeCourse;
+  document.getElementById('curso-badge').innerHTML =
+    `<div class="badge"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="10" height="10" rx="2"/><path d="M4 4h4M4 6h4M4 8h2"/></svg>${c.name} — ${c.desc}</div>`;
+  document.getElementById('table-head').innerHTML =
+    `<tr><th style="width:26px">#</th><th style="min-width:115px">RUT</th>${c.evals.map(e => `<th style="min-width:88px">${e.label}</th>`).join('')}<th style="width:32px"></th></tr>`;
+}
+
+function addRowSilent() {
+  rowCounter++;
+  const notas = {};
+  activeCourse.evals.forEach(e => notas[e.key] = '');
+  rows.push({ id: rowCounter, rut: '', notas });
+}
+
+function addRow() {
+  addRowSilent(); renderRows();
+  const inputs = document.querySelectorAll('#table-body tr:last-child input');
+  if (inputs.length) inputs[0].focus();
+}
+
+function renderRows() {
+  document.getElementById('table-body').innerHTML = rows.map((r, i) => `
+    <tr data-rid="${r.id}">
+      <td class="row-num">${i + 1}</td>
+      <td><input type="text" style="min-width:110px;font-family:monospace" placeholder="12.345.678-9" value="${esc(r.rut)}" data-rid="${r.id}" data-field="rut" oninput="updateCell(this)" onkeydown="navKey(event,this)" onpaste="handlePaste(event,this)"></td>
+      ${activeCourse.evals.map(e => `<td><input type="text" class="nota${e.final ? ' nota-final' : ''}" placeholder="—" value="${esc(r.notas[e.key] || '')}" data-rid="${r.id}" data-field="${e.key}" oninput="updateCell(this)" onkeydown="navKey(event,this)" onpaste="handlePaste(event,this)"></td>`).join('')}
+      <td><button class="btn-del" onclick="deleteRow(${r.id})">×</button></td>
+    </tr>`).join('');
+  updateStatus();
+}
+
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+
+function updateCell(input) {
+  const rid = parseInt(input.dataset.rid), field = input.dataset.field;
+  const row = rows.find(r => r.id === rid); if (!row) return;
+  if (field === 'rut') { row.rut = input.value; }
+  else {
+    row.notas[field] = input.value;
+    const v = parseFloat(input.value.replace(',', '.'));
+    if (input.value !== '' && (isNaN(v) || v < 1 || v > 7)) input.classList.add('nota-invalid');
+    else input.classList.remove('nota-invalid');
+  }
+  updateStatus();
+}
+
+function deleteRow(id) { rows = rows.filter(r => r.id !== id); renderRows(); }
+
+function updateStatus() {
+  const filled = rows.filter(r => r.rut.trim() !== '').length;
+  document.getElementById('status-bar').textContent = `${filled} de ${rows.length} estudiantes con RUT ingresado`;
+}
+
+function clearTable() {
+  if (!confirm('¿Limpiar toda la tabla? Se perderán los datos ingresados.')) return;
+  rows = []; rowCounter = 0; hideMsg();
+  for (let i = 0; i < 5; i++) addRowSilent();
+  renderRows();
+}
+
+function navKey(e, input) {
+  const cols = COLS(), field = input.dataset.field, rid = parseInt(input.dataset.rid);
+  const rowIdx = rows.findIndex(r => r.id === rid), colIdx = cols.indexOf(field);
+  if ((e.key === 'Tab' && !e.shiftKey) || e.key === 'ArrowRight') {
+    if (colIdx < cols.length - 1) { e.preventDefault(); focusCell(rowIdx, colIdx + 1); }
+  } else if ((e.key === 'Tab' && e.shiftKey) || e.key === 'ArrowLeft') {
+    if (colIdx > 0) { e.preventDefault(); focusCell(rowIdx, colIdx - 1); }
+  } else if (e.key === 'ArrowDown' || e.key === 'Enter') {
+    e.preventDefault();
+    if (rowIdx === rows.length - 1) addRow();
+    else focusCell(rowIdx + 1, colIdx);
+  } else if (e.key === 'ArrowUp') {
+    if (rowIdx > 0) { e.preventDefault(); focusCell(rowIdx - 1, colIdx); }
+  }
+}
+
+function focusCell(rowIdx, colIdx) {
+  const cols = COLS();
+  if (rowIdx < 0 || rowIdx >= rows.length || colIdx < 0 || colIdx >= cols.length) return;
+  const el = document.querySelector(`input[data-rid="${rows[rowIdx].id}"][data-field="${cols[colIdx]}"]`);
+  if (el) { el.focus(); el.select(); }
+}
+
+function handlePaste(e, input) {
+  e.preventDefault();
+  const text = e.clipboardData.getData('text');
+  const pasteRows = text.trim().split(/\r?\n/).map(r => r.split('\t'));
+  const cols = COLS();
+  const field = input.dataset.field, rid = parseInt(input.dataset.rid);
+  let rowIdx = rows.findIndex(r => r.id === rid);
+  let colIdx = cols.indexOf(field);
+  pasteRows.forEach((pr, pi) => {
+    const ri = rowIdx + pi;
+    while (ri >= rows.length) addRowSilent();
+    pr.forEach((val, ci) => {
+      const ci2 = colIdx + ci;
+      if (ci2 >= cols.length) return;
+      const row = rows[ri];
+      const v = val.trim();
+      if (cols[ci2] === 'rut') row.rut = v;
+      else row.notas[cols[ci2]] = v.replace(',', '.');
+    });
+  });
+  renderRows();
+  focusCell(rowIdx, colIdx);
+}
+
+// ── CONVERSIÓN A FORMATO LARGO ────────────────────────────────────────────────
+function toLongFormat() {
+  const timestamp = new Date().toISOString().replace('T', ' ').slice(0, 19);
+  const result = [];
+  rows.forEach(r => {
+    if (r.rut.trim() === '') return;
+    activeCourse.evals.forEach(e => {
+      const nota = (r.notas[e.key] || '').trim();
+      if (nota === '') return;
+      result.push([timestamp, activeCourse.name, r.rut.trim(), e.key, nota.replace(',', '.')]);
+    });
+  });
+  return result;
+}
+
+// ── ENVÍO A GOOGLE SHEETS ─────────────────────────────────────────────────────
+async function sendData() {
+  const longData = toLongFormat();
+
+  if (longData.length === 0) {
+    showMsg('err', 'No hay datos para enviar. Verifica que los RUTs y notas estén ingresados.');
+    return;
+  }
+
+
+  const btn = document.getElementById('btn-send');
+  btn.disabled = true;
+  showMsg('sending', `Enviando ${longData.length} registros...`);
+
+  try {
+    const resp = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(longData)
+    });
+
+    // no-cors no devuelve body, pero si no lanzó error el envío fue exitoso
+    const ruts = [...new Set(longData.map(r => r[2]))].length;
+    showMsg('ok', `Enviado correctamente. ${ruts} estudiante(s), ${longData.length} registros enviados al coordinador.`);
+    btn.disabled = false;
+  } catch (err) {
+    showMsg('err', `Error al enviar: ${err.message}. Usa "Exportar CSV" como respaldo.`);
+    btn.disabled = false;
+  }
+}
+
+function showMsg(type, text) {
+  const el = document.getElementById('msg');
+  el.className = `msg ${type}`;
+  el.textContent = text;
+}
+
+function hideMsg() {
+  const el = document.getElementById('msg');
+  el.className = 'msg';
+  el.textContent = '';
+}
+
+// ── EXPORTAR CSV (respaldo) ───────────────────────────────────────────────────
+function toCSV() {
+  const sep = ';';
+  const headers = ['timestamp', 'curso', 'rut', 'evaluacion', 'nota'];
+  const lines = [headers.join(sep)];
+  toLongFormat().forEach(r => lines.push(r.join(sep)));
+  return lines.join('\r\n');
+}
+
+function exportCSV() {
+  const blob = new Blob(['\uFEFF' + toCSV()], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `notas_${activeCourse.name}_${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+init();
+</script>
+</body>
+</html>
